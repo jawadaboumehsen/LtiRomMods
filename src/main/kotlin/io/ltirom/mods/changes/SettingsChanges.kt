@@ -1,8 +1,8 @@
 package io.ltirom.mods.changes
 
-import io.ltirom.mods.addHooks
 import io.ltirom.mods.text
 import org.ide.lti.sdk.patchmod.ApkJarScope
+import org.ide.lti.sdk.patchmod.addSmali
 import org.ide.lti.sdk.patchmod.element
 import java.io.File
 
@@ -48,7 +48,7 @@ internal fun ApkJarScope.settingsFramework(files: File) {
             """.trimMargin(),
         )
     }
-    addHooks(files, "settings/framework.jar")
+    addSmali(File(files, "settings/framework.jar"))
     method("Landroid/app/ApplicationPackageManager;", "hasSystemFeature(Ljava/lang/String;I)Z") {
         insertAfter(
             """

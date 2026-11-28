@@ -1,0 +1,108 @@
+name: Build mod and patch ZIPs
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: package-mods-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    outputs:
+      packages: ${{ steps.verify.outputs.packages }}
+    steps:
+      - name: Check out mods
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          path: mods
+          persist-credentials: false
+
+      # The SDK is currently published to Maven local, rather than a public Maven registry.
+      # Pin its source and its required sibling server checkout to reproducible revisions.
+      - name: Check out the patch-mod SDK
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: jawadaboumehsen/LtiStudio
+          ref: 97da5f9477dd6bc807f8cd0343b38004b847f42f
+          path: sdk-source/LtiRomGui
+          persist-credentials: false
+
+      - name: Check out the SDK build's server sibling
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: jawadaboumehsen/LtiServer
+          ref: f6a4857d3322862be84f610a9f01fd2c43c9cb98
+          path: sdk-source/LtiRomServer
+          persist-credentials: false
+
+      - name: Set up Java 21
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Build and publish the SDK locally
+        working-directory: sdk-source/LtiRomGui
+        run: >-
+          bash gradlew publishSdkToMavenLocal --no-daemon --no-configuration-cache
+          --max-workers=2
+          '-Dorg.gradle.jvmargs=-Xmx3g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8'
+          '-Pkotlin.daemon.jvmargs=-Xmx1g'
+
+      - name: Run mod regression probes
+        working-directory: mods
+        run: |
+          python3 -m unittest discover -s scripts/ci -p 'test_*.py' -v
+          sh scripts/probes/prophide.sh
+          python3 scripts/probes/keybox-certificate-order.py
+
+      - name: Generate one ZIP per mod and patch
+        working-directory: mods
+        run: bash gradlew packageMods --no-daemon --max-workers=2
+
+      - name: Verify archives and prepare artifact names
+        id: verify
+        working-directory: mods
+        run: python3 scripts/ci/verify-packages.py build/mods --github-output "$GITHUB_OUTPUT"
+
+      - name: Upload all packages and checksums
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: all-mods-and-patches
+          path: |
+            mods/build/mods/*.lti-mod.zip
+            mods/build/mods/SHA256SUMS
+          if-no-files-found: error
+          compression-level: 0
+
+  individual-packages:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        package: ${{ fromJSON(needs.build.outputs.packages) }}
+    name: ZIP · ${{ matrix.package }}
+    steps:
+      - name: Download verified packages
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: all-mods-and-patches
+          path: packages
+
+      - name: Upload this installable ZIP
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ matrix.package }}
+          path: packages/${{ matrix.package }}.lti-mod.zip
+          if-no-files-found: error
+          archive: false

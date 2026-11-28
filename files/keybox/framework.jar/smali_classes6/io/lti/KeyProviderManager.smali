@@ -24,7 +24,7 @@
 .method private constructor <init>()V
     .registers 1
 
-    .line 168
+    .line 155
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     return-void
@@ -39,12 +39,12 @@
 .method public static getProvider()Lio/lti/IKeyboxProvider;
     .registers 2
 
-    .line 175
+    .line 162
     sget-object v0, Lio/lti/KeyProviderManager;->sInstance:Lio/lti/IKeyboxProvider;
 
     if-nez v0, :cond_c
 
-    .line 176
+    .line 163
     new-instance v0, Lio/lti/KeyProviderManager$DefaultKeyboxProvider;
 
     const/4 v1, 0x0
@@ -53,7 +53,7 @@
 
     sput-object v0, Lio/lti/KeyProviderManager;->sInstance:Lio/lti/IKeyboxProvider;
 
-    .line 178
+    .line 165
     :cond_c
     sget-object v0, Lio/lti/KeyProviderManager;->sInstance:Lio/lti/IKeyboxProvider;
 
@@ -63,7 +63,7 @@
 .method public static isKeyboxAvailable()Z
     .registers 2
 
-    .line 182
+    .line 169
     const-string v0, "persist.sys.lti.keybox"
 
     const/4 v1, 0x0

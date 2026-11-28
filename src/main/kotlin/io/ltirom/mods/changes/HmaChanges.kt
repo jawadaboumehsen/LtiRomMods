@@ -1,7 +1,7 @@
 package io.ltirom.mods.changes
 
-import io.ltirom.mods.addHooks
 import org.ide.lti.sdk.patchmod.ApkJarScope
+import org.ide.lti.sdk.patchmod.addSmali
 import java.io.File
 
 // The smali and resource changes, as exact text. Converted from the bash module's git patches;
@@ -9,7 +9,7 @@ import java.io.File
 
 /** hma: its changes to framework.jar. */
 internal fun ApkJarScope.hmaFramework(files: File) {
-    addHooks(files, "hma/framework.jar")
+    addSmali(File(files, "hma/framework.jar"))
 }
 
 /** hma: its changes to services.jar. */

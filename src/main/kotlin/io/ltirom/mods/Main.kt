@@ -3,7 +3,6 @@ package io.ltirom.mods
 import org.ide.lti.core.model.plugin.DependencyRef
 import org.ide.lti.core.model.plugin.PluginManifest
 import org.ide.lti.core.model.plugin.PluginPlanTemplate
-import org.ide.lti.sdk.patchmod.ApkJarScope
 import org.ide.lti.sdk.patchmod.ModCheck
 import org.ide.lti.sdk.patchmod.PackageWriter
 import org.ide.lti.sdk.patchmod.RomModScope
@@ -25,23 +24,13 @@ class Mod(
 )
 
 /** One of LtiRom's mods: made for [DEVICE], whatever its firmware (its changes find their own places). */
-fun ltiMod(id: String, block: RomModScope.() -> Unit): PluginPlanTemplate = romMod(PUBLISHER, id, VERSION) {
+fun ltiMod(id: String, version: String = VERSION, block: RomModScope.() -> Unit): PluginPlanTemplate = romMod(PUBLISHER, id, version) {
     compatibleWith(DEVICE)
     block()
 }
 
 /** A source file of the project, under `files/` (new smali classes, added resources). */
 fun File.text(path: String): String = resolve(path).readText()
-
-/**
- * Adds every hook class compiled into `files/<modComponent>/` (its `smali…` folders) to the component. The classes are written
- * in Java under `hooks/<modComponent>/` and compiled by `./gradlew compileHooks`; the smali is never edited by hand.
- */
-fun ApkJarScope.addHooks(files: File, modComponent: String) {
-    val root = File(files, modComponent)
-    root.walkTopDown().filter { it.isFile && it.extension == "smali" }.sortedBy { it.invariantSeparatorsPath }
-        .forEach { addFile(it.relativeTo(root).invariantSeparatorsPath, it.readText()) }
-}
 
 /** Every mod, in the order they are meant to apply. */
 fun mods(project: File): List<Mod> {
@@ -76,7 +65,8 @@ fun main(args: Array<String>) {
     if (args.firstOrNull() == "hooks") return hooks(File(args[1]), File(args[2]), args.getOrNull(3)?.let(::File))
     val project = File(args[0])
     val out = File(args[1]).apply { mkdirs() }
-    mods(project).forEach { mod ->
+    val allMods = mods(project)
+    allMods.forEach { mod ->
         val t = mod.template
         val zip = File(out, "${t.publisher}-${t.id}-${t.version}.lti-mod.zip")
         val manifest = PackageWriter.writePackage(
@@ -88,7 +78,10 @@ fun main(args: Array<String>) {
                 displayName = mod.displayName,
                 license = "MPL-2.0",
                 compatibleTargets = emptyList(), // the plan's compatibleWith(…) devices
-                dependencies = mod.dependsOn.map { DependencyRef(PUBLISHER, it, t.version) },
+                dependencies = mod.dependsOn.map { id ->
+                    val dependency = allMods.single { it.template.id == id }.template
+                    DependencyRef(dependency.publisher, id, dependency.version)
+                },
             ),
             template = t,
             readme = "# ${mod.displayName}\n\n${mod.description}\n",

@@ -7,10 +7,8 @@ import android.util.Log;
 import android.util.Xml;
 import java.io.StringReader;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.function.IntFunction;
 import org.xmlpull.v1.XmlPullParser;
 
 public final class KeyProviderManager {
@@ -31,25 +29,14 @@ public final class KeyProviderManager {
             }
         }
 
-        private String[] getCertificateChain(String str) {
-            ArrayList arrayList = new ArrayList();
-            for (String str2 : this.keyboxData.keySet()) {
-                if (str2.startsWith(str + ".CERT_")) {
-                    arrayList.add(this.keyboxData.get(str2));
-                }
+        private String[] getCertificateChain(String algorithm) {
+            ArrayList<String> certificates = new ArrayList<>();
+            // The XML parser numbers certificates consecutively in their original chain order.
+            String prefix = algorithm + ".CERT_";
+            for (int index = 1; this.keyboxData.containsKey(prefix + index); index++) {
+                certificates.add(this.keyboxData.get(prefix + index));
             }
-            String[] strArr = (String[]) arrayList.toArray(new IntFunction() { // from class: io.lti.KeyProviderManager$DefaultKeyboxProvider$$ExternalSyntheticLambda0
-                @Override // java.util.function.IntFunction
-                public final Object apply(int i) {
-                    return KeyProviderManager.DefaultKeyboxProvider.lambda$getCertificateChain$0(i);
-                }
-            });
-            Arrays.sort(strArr);
-            return strArr;
-        }
-
-        static /* synthetic */ String[] lambda$getCertificateChain$0(int i) {
-            return new String[i];
+            return certificates.toArray(new String[0]);
         }
 
         private void loadFromXmlSetting(Context context) {

@@ -35,24 +35,24 @@
 .method private constructor <init>()V
     .registers 2
 
-    .line 24
+    .line 22
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
-    .line 25
+    .line 23
     new-instance v0, Ljava/util/HashMap;
 
     invoke-direct {v0}, Ljava/util/HashMap;-><init>()V
 
     iput-object v0, p0, Lio/lti/KeyProviderManager$DefaultKeyboxProvider;->keyboxData:Ljava/util/Map;
 
-    .line 26
+    .line 24
     invoke-static {}, Lio/lti/KeyboxUtils;->getApplicationContext()Landroid/content/Context;
 
     move-result-object v0
 
     if-nez v0, :cond_18
 
-    .line 28
+    .line 26
     const-string p0, "KeyProviderManager"
 
     const-string v0, "Failed to get application context"
@@ -61,7 +61,7 @@
 
     return-void
 
-    .line 30
+    .line 28
     :cond_18
     invoke-direct {p0, v0}, Lio/lti/KeyProviderManager$DefaultKeyboxProvider;->loadFromXmlSetting(Landroid/content/Context;)V
 
@@ -77,93 +77,90 @@
 .end method
 
 .method private getCertificateChain(Ljava/lang/String;)[Ljava/lang/String;
-    .registers 7
+    .registers 6
 
-    .line 35
+    .line 33
     new-instance v0, Ljava/util/ArrayList;
 
     invoke-direct {v0}, Ljava/util/ArrayList;-><init>()V
 
+    .line 35
+    new-instance v1, Ljava/lang/StringBuilder;
+
+    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
+
+    invoke-virtual {v1, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    const-string p1, ".CERT_"
+
+    invoke-virtual {v1, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object p1
+
+    const/4 v1, 0x1
+
     .line 36
-    iget-object v1, p0, Lio/lti/KeyProviderManager$DefaultKeyboxProvider;->keyboxData:Ljava/util/Map;
+    :goto_17
+    iget-object v2, p0, Lio/lti/KeyProviderManager$DefaultKeyboxProvider;->keyboxData:Ljava/util/Map;
 
-    invoke-interface {v1}, Ljava/util/Map;->keySet()Ljava/util/Set;
-
-    move-result-object v1
-
-    invoke-interface {v1}, Ljava/util/Set;->iterator()Ljava/util/Iterator;
-
-    move-result-object v1
-
-    :cond_f
-    :goto_f
-    invoke-interface {v1}, Ljava/util/Iterator;->hasNext()Z
-
-    move-result v2
-
-    if-eqz v2, :cond_3c
-
-    invoke-interface {v1}, Ljava/util/Iterator;->next()Ljava/lang/Object;
-
-    move-result-object v2
-
-    check-cast v2, Ljava/lang/String;
-
-    .line 37
     new-instance v3, Ljava/lang/StringBuilder;
 
     invoke-direct {v3}, Ljava/lang/StringBuilder;-><init>()V
 
     invoke-virtual {v3, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    const-string v4, ".CERT_"
-
-    invoke-virtual {v3, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v3, v1}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
 
     invoke-virtual {v3}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
 
     move-result-object v3
 
-    invoke-virtual {v2, v3}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
+    invoke-interface {v2, v3}, Ljava/util/Map;->containsKey(Ljava/lang/Object;)Z
 
-    move-result v3
+    move-result v2
 
-    if-eqz v3, :cond_f
+    if-eqz v2, :cond_4b
 
-    .line 38
-    iget-object v3, p0, Lio/lti/KeyProviderManager$DefaultKeyboxProvider;->keyboxData:Ljava/util/Map;
+    .line 37
+    iget-object v2, p0, Lio/lti/KeyProviderManager$DefaultKeyboxProvider;->keyboxData:Ljava/util/Map;
 
-    invoke-interface {v3, v2}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
+    new-instance v3, Ljava/lang/StringBuilder;
+
+    invoke-direct {v3}, Ljava/lang/StringBuilder;-><init>()V
+
+    invoke-virtual {v3, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v3, v1}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v3}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v3
+
+    invoke-interface {v2, v3}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
 
     move-result-object v2
 
+    check-cast v2, Ljava/lang/String;
+
     invoke-virtual {v0, v2}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
 
-    goto :goto_f
+    add-int/lit8 v1, v1, 0x1
 
-    .line 41
-    :cond_3c
-    new-instance p1, Lio/lti/KeyProviderManager$DefaultKeyboxProvider$1;
+    goto :goto_17
 
-    invoke-direct {p1, p0}, Lio/lti/KeyProviderManager$DefaultKeyboxProvider$1;-><init>(Lio/lti/KeyProviderManager$DefaultKeyboxProvider;)V
+    :cond_4b
+    const/4 p0, 0x0
 
-    invoke-virtual {v0, p1}, Ljava/util/ArrayList;->toArray(Ljava/util/function/IntFunction;)[Ljava/lang/Object;
+    .line 39
+    new-array p0, p0, [Ljava/lang/String;
+
+    invoke-virtual {v0, p0}, Ljava/util/ArrayList;->toArray([Ljava/lang/Object;)[Ljava/lang/Object;
 
     move-result-object p0
 
     check-cast p0, [Ljava/lang/String;
-
-    .line 47
-    invoke-static {p0}, Ljava/util/Arrays;->sort([Ljava/lang/Object;)V
-
-    return-object p0
-.end method
-
-.method static lambda$getCertificateChain$0(I)[Ljava/lang/String;
-    .registers 1
-
-    .line 52
-    new-array p0, p0, [Ljava/lang/String;
 
     return-object p0
 .end method
@@ -171,7 +168,7 @@
 .method private loadFromXmlSetting(Landroid/content/Context;)V
     .registers 13
 
-    .line 58
+    .line 45
     const-string v0, "KeyProviderManager"
 
     :try_start_2
@@ -187,7 +184,7 @@
 
     if-eqz p1, :cond_15b
 
-    .line 59
+    .line 46
     invoke-virtual {p1}, Ljava/lang/String;->trim()Ljava/lang/String;
 
     move-result-object v1
@@ -198,19 +195,19 @@
 
     if-nez v1, :cond_15b
 
-    .line 60
+    .line 47
     invoke-static {}, Landroid/util/Xml;->newPullParser()Lorg/xmlpull/v1/XmlPullParser;
 
     move-result-object v1
 
-    .line 61
+    .line 48
     new-instance v2, Ljava/io/StringReader;
 
     invoke-direct {v2, p1}, Ljava/io/StringReader;-><init>(Ljava/lang/String;)V
 
     invoke-interface {v1, v2}, Lorg/xmlpull/v1/XmlPullParser;->setInput(Ljava/io/Reader;)V
 
-    .line 65
+    .line 52
     invoke-interface {v1}, Lorg/xmlpull/v1/XmlPullParser;->next()I
 
     move-result p1
@@ -234,7 +231,7 @@
 
     if-ne p1, v8, :cond_13c
 
-    .line 67
+    .line 54
     invoke-interface {v1}, Lorg/xmlpull/v1/XmlPullParser;->getName()Ljava/lang/String;
 
     move-result-object p1
@@ -263,12 +260,12 @@
 
     if-eqz p1, :cond_13c
 
-    .line 108
+    .line 95
     invoke-interface {v1}, Lorg/xmlpull/v1/XmlPullParser;->next()I
     :try_end_4f
     .catch Ljava/lang/Exception; {:try_start_44 .. :try_end_4f} :catch_15c
 
-    .line 110
+    .line 97
     :try_start_4f
     invoke-interface {v1}, Lorg/xmlpull/v1/XmlPullParser;->getText()Ljava/lang/String;
 
@@ -284,7 +281,7 @@
 
     if-eq p1, v7, :cond_72
 
-    .line 112
+    .line 99
     new-instance p0, Ljava/lang/StringBuilder;
 
     invoke-direct {p0}, Ljava/lang/StringBuilder;-><init>()V
@@ -314,7 +311,7 @@
     :catch_75
     move-exception p0
 
-    .line 117
+    .line 104
     :try_start_76
     const-string p1, "Failed to parse NumberOfKeyboxes"
 
@@ -322,7 +319,7 @@
 
     goto/16 :goto_15b
 
-    .line 67
+    .line 54
     :sswitch_7d
     const-string v7, "PrivateKey"
 
@@ -332,19 +329,19 @@
 
     if-eqz p1, :cond_13c
 
-    .line 97
+    .line 84
     invoke-interface {v1, v3, v9}, Lorg/xmlpull/v1/XmlPullParser;->getAttributeValue(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object p1
 
-    .line 98
+    .line 85
     invoke-virtual {v10, p1}, Ljava/lang/String;->equalsIgnoreCase(Ljava/lang/String;)Z
 
     move-result v7
 
     if-nez v7, :cond_a4
 
-    .line 99
+    .line 86
     new-instance p0, Ljava/lang/StringBuilder;
 
     invoke-direct {p0}, Ljava/lang/StringBuilder;-><init>()V
@@ -363,13 +360,13 @@
 
     return-void
 
-    .line 102
+    .line 89
     :cond_a4
     invoke-interface {v1}, Lorg/xmlpull/v1/XmlPullParser;->next()I
 
     if-eqz v5, :cond_13c
 
-    .line 104
+    .line 91
     iget-object p1, p0, Lio/lti/KeyProviderManager$DefaultKeyboxProvider;->keyboxData:Ljava/util/Map;
 
     new-instance v7, Ljava/lang/StringBuilder;
@@ -398,7 +395,7 @@
 
     goto/16 :goto_13c
 
-    .line 67
+    .line 54
     :sswitch_c9
     const-string v7, "Key"
 
@@ -408,14 +405,14 @@
 
     if-eqz p1, :cond_13c
 
-    .line 81
+    .line 68
     const-string p1, "algorithm"
 
     invoke-interface {v1, v3, p1}, Lorg/xmlpull/v1/XmlPullParser;->getAttributeValue(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object p1
 
-    .line 82
+    .line 69
     const-string v6, "ecdsa"
 
     invoke-virtual {v6, p1}, Ljava/lang/String;->equalsIgnoreCase(Ljava/lang/String;)Z
@@ -424,7 +421,7 @@
 
     if-nez v6, :cond_e9
 
-    .line 83
+    .line 70
     const-string v6, "rsa"
 
     invoke-virtual {v6, p1}, Ljava/lang/String;->equalsIgnoreCase(Ljava/lang/String;)Z
@@ -437,7 +434,7 @@
 
     goto :goto_eb
 
-    .line 91
+    .line 78
     :cond_e9
     const-string v5, "EC"
 
@@ -447,7 +444,7 @@
 
     goto :goto_13c
 
-    .line 67
+    .line 54
     :sswitch_ed
     const-string v7, "Certificate"
 
@@ -457,19 +454,19 @@
 
     if-eqz p1, :cond_13c
 
-    .line 69
+    .line 56
     invoke-interface {v1, v3, v9}, Lorg/xmlpull/v1/XmlPullParser;->getAttributeValue(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object p1
 
-    .line 70
+    .line 57
     invoke-virtual {v10, p1}, Ljava/lang/String;->equalsIgnoreCase(Ljava/lang/String;)Z
 
     move-result v7
 
     if-nez v7, :cond_114
 
-    .line 71
+    .line 58
     new-instance p0, Ljava/lang/StringBuilder;
 
     invoke-direct {p0}, Ljava/lang/StringBuilder;-><init>()V
@@ -491,12 +488,12 @@
     :cond_114
     if-eqz v5, :cond_13c
 
-    .line 74
+    .line 61
     invoke-interface {v1}, Lorg/xmlpull/v1/XmlPullParser;->next()I
 
     add-int/lit8 v6, v6, 0x1
 
-    .line 76
+    .line 63
     iget-object p1, p0, Lio/lti/KeyProviderManager$DefaultKeyboxProvider;->keyboxData:Ljava/util/Map;
 
     new-instance v7, Ljava/lang/StringBuilder;
@@ -525,7 +522,7 @@
 
     invoke-interface {p1, v7, v8}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
 
-    .line 65
+    .line 52
     :cond_13c
     :goto_13c
     invoke-interface {v1}, Lorg/xmlpull/v1/XmlPullParser;->next()I
@@ -537,14 +534,14 @@
     :cond_142
     if-nez v4, :cond_14a
 
-    .line 127
+    .line 114
     const-string p0, "Missing <NumberOfKeyboxes> in keybox XML"
 
     invoke-static {v0, p0}, Landroid/util/Log;->w(Ljava/lang/String;Ljava/lang/String;)I
 
     return-void
 
-    .line 128
+    .line 115
     :cond_14a
     invoke-virtual {p0}, Lio/lti/KeyProviderManager$DefaultKeyboxProvider;->hasKeybox()Z
 
@@ -552,14 +549,14 @@
 
     if-eqz p0, :cond_156
 
-    .line 129
+    .line 116
     const-string p0, "Loaded keybox from XML setting"
 
     invoke-static {p0}, Lio/lti/KeyProviderManager;->dlog(Ljava/lang/String;)V
 
     return-void
 
-    .line 131
+    .line 118
     :cond_156
     const-string p0, "Failed to load keybox from XML setting"
 
@@ -574,7 +571,7 @@
     :catch_15c
     move-exception p0
 
-    .line 135
+    .line 122
     const-string p1, "XML keybox load failed"
 
     invoke-static {v0, p1, p0}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
@@ -597,7 +594,7 @@
 .method public getEcCertificateChain()[Ljava/lang/String;
     .registers 2
 
-    .line 141
+    .line 128
     const-string v0, "EC"
 
     invoke-direct {p0, v0}, Lio/lti/KeyProviderManager$DefaultKeyboxProvider;->getCertificateChain(Ljava/lang/String;)[Ljava/lang/String;
@@ -610,7 +607,7 @@
 .method public getEcPrivateKey()Ljava/lang/String;
     .registers 2
 
-    .line 146
+    .line 133
     iget-object p0, p0, Lio/lti/KeyProviderManager$DefaultKeyboxProvider;->keyboxData:Ljava/util/Map;
 
     const-string v0, "EC.PRIV"
@@ -627,7 +624,7 @@
 .method public getRsaCertificateChain()[Ljava/lang/String;
     .registers 2
 
-    .line 151
+    .line 138
     const-string v0, "RSA"
 
     invoke-direct {p0, v0}, Lio/lti/KeyProviderManager$DefaultKeyboxProvider;->getCertificateChain(Ljava/lang/String;)[Ljava/lang/String;
@@ -640,7 +637,7 @@
 .method public getRsaPrivateKey()Ljava/lang/String;
     .registers 2
 
-    .line 156
+    .line 143
     iget-object p0, p0, Lio/lti/KeyProviderManager$DefaultKeyboxProvider;->keyboxData:Ljava/util/Map;
 
     const-string v0, "RSA.PRIV"
@@ -657,7 +654,7 @@
 .method public hasKeybox()Z
     .registers 3
 
-    .line 161
+    .line 148
     iget-object v0, p0, Lio/lti/KeyProviderManager$DefaultKeyboxProvider;->keyboxData:Ljava/util/Map;
 
     const-string v1, "EC.PRIV"

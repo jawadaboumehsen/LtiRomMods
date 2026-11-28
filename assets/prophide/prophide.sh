@@ -16,4 +16,13 @@ rezetprop -n ro.boot.verifiedbootstate "green"
 rezetprop -n ro.boot.veritymode "enforcing"
 rezetprop -n ro.vendor.boot.warranty_bit "0"
 rezetprop -n ro.vendor.build.security_patch "$(getprop ro.build.version.security_patch)"
-rezetprop -n sys.oem_unlock_allowed "0"
+# Android 16 (API 36) removed this property. Keep the Android 15 behavior on older releases.
+ANDROID_SDK="$(getprop ro.build.version.sdk)"
+case "$ANDROID_SDK" in
+    ''|*[!0-9]*) ;;
+    *)
+        if [ "$ANDROID_SDK" -lt 36 ]; then
+            rezetprop -n sys.oem_unlock_allowed "0"
+        fi
+        ;;
+esac

@@ -1,7 +1,7 @@
 package io.ltirom.mods.changes
 
-import io.ltirom.mods.addHooks
 import org.ide.lti.sdk.patchmod.ApkJarScope
+import org.ide.lti.sdk.patchmod.addSmali
 import java.io.File
 
 // The smali and resource changes, as exact text. Converted from the bash module's git patches;
@@ -398,5 +398,5 @@ internal fun ApkJarScope.keyboxFramework(files: File) {
             """.trimMargin(),
         )
     }
-    addHooks(files, "keybox/framework.jar")
+    addSmali(File(files, "keybox/framework.jar"))
 }

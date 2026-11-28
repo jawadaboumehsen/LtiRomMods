@@ -37,9 +37,10 @@ fun hmaMod(files: File): Mod = Mod(
 )
 
 fun keyboxMod(files: File): Mod = Mod(
-    displayName = "Keybox imitation",
-    description = "Adds the optional software-backed keybox provider and Android Keystore interception hooks.",
-    template = ltiMod("keybox") {
+    displayName = "Keybox Imitation (software-backed)",
+    description = "Changes Android Keystore behavior for controlled testing with a software-backed provider. " +
+        "It does not provide genuine hardware-backed attestation.",
+    template = ltiMod("keybox", version = "1.4.1") {
         operations { apkJarPatch("keybox-framework.jar", Partition.SYSTEM, FRAMEWORK) { keyboxFramework(files) } }
     },
 )
@@ -61,7 +62,7 @@ fun pifMod(files: File): Mod = Mod(
     displayName = "Play Integrity fixes",
     description = "Adds optional per-process property spoofing and task-permission compatibility hooks.",
     dependsOn = listOf("keybox"),
-    template = ltiMod("pif") {
+    template = ltiMod("pif", version = "1.4.1") {
         operations {
             apkJarPatch("pif-framework", Partition.SYSTEM, FRAMEWORK) { pifFramework(files) }
             apkJarPatch("pif-services", Partition.SYSTEM, SERVICES) { pifServices(files) }
@@ -99,14 +100,15 @@ fun prophideMod(): Mod {
     return Mod(
         displayName = "Bootloader State Spoofing (PropHide)",
         description = "Spoofs bootloader state and verified boot properties to locked/green using rezetprop at " +
-            "boot. The vbmeta digest values come from this firmware's vbmeta.img.",
+            "boot. The vbmeta digest values come from this firmware's vbmeta.img. " +
+            "The OEM-unlock property is overridden only below Android 16 (API 36).",
         dependsOn = listOf("selinux"),
         assets = mapOf(
             "assets/prophide.sh" to "assets/prophide/prophide.sh",
             "assets/rezetprop" to "assets/prophide/rezetprop",
             "assets/prophide.rc" to "assets/prophide/prophide.rc",
         ),
-        template = ltiMod("prophide") {
+        template = ltiMod("prophide", version = "1.4.1") {
             operations {
                 joins.forEachIndexed { i, (set, type) ->
                     textPatch("join-$i", Partition.SYSTEM, SEPOLICY, set, literal(set.replace(" (", " ($type ")), "")
@@ -124,14 +126,15 @@ fun prophideMod(): Mod {
 
 fun settingsMod(files: File): Mod = Mod(
     displayName = "LTI Settings",
-    description = "Adds the optional LTI Settings UI with spoof, compatibility, screenshot, and app-list controls.",
+    description = "Adds the optional LTI Settings UI with spoof, compatibility, screenshot, and app-list controls. " +
+        "Its keybox importer validates ordered certificate chains against Google legacy and RKP roots.",
     // services.jar's InstallPackageHelper change is written against the signature mod's.
     dependsOn = listOf("signature"),
     assets = mapOf(
         "assets/LtiSettings.apk" to "assets/settings/LtiSettings.apk",
         "assets/privapp-permissions-io.lti.settings.xml" to "assets/settings/privapp-permissions-io.lti.settings.xml",
     ),
-    template = ltiMod("settings") {
+    template = ltiMod("settings", version = "1.4.1") {
         operations {
             copy("app", "assets/LtiSettings.apk", Partition.SYSTEM, "system/priv-app/LtiSettings/LtiSettings.apk")
             val permissions = "privapp-permissions-io.lti.settings.xml"

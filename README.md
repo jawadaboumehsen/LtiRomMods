@@ -8,6 +8,32 @@ is packaged as a `.lti-mod.zip` and installed on LtiRom Studio's Plugins page, l
 1. In `../LtiRomGui`: `./gradlew publishSdkToMavenLocal` (the SDK, `org.ide.lti:patch-mod-sdk:1.0.0-SNAPSHOT`).
 2. Here: `./gradlew packageMods` writes `build/mods/io.ltirom-<id>-<version>.lti-mod.zip`, one per mod.
 
+## Automatic GitHub builds
+
+Every push and pull request runs **Build mod and patch ZIPs** in [Actions](https://github.com/jawadaboumehsen/LtiRomMods/actions/workflows/package-mods.yml).
+You can also start it with **Run workflow**. Open a successful run's **Artifacts** section:
+
+- Each `io.ltirom-<id>-<version>.lti-mod.zip` download is ready to import into LtiRom Studio.
+- `all-mods-and-patches` contains every installable ZIP plus `SHA256SUMS`. Extract this bundle first.
+
+The workflow builds the SDK from pinned public LtiStudio and LtiServer revisions, runs the PropHide and keybox
+regression probes, packages all mods, and verifies their identities, payload hashes and exact dependencies before
+uploading. It uses the committed APK and smali payloads; no firmware, phone, private signing key or repository
+secret is needed. ZIPs are build artifacts, not Git-tracked binaries or automatic GitHub Releases.
+When changing SDK APIs, update the pinned source revisions in `.github/workflows/package-mods.yml` together.
+
+PropHide 1.4.1 includes UN1CA's helper from commit `0f11f5f1` (current on its `sixteen` branch at
+`0c2ea1d6`). It keeps the Astra VBMeta and SELinux integration. It overrides
+`sys.oem_unlock_allowed` below API 36 and skips that override on Android 16 or when the SDK is unavailable.
+Run `sh scripts/probes/prophide.sh` on Linux or WSL to check the version branches with fake device commands.
+
+Keybox 1.4.1 preserves the XML certificate chain order, including chains with ten or more certificates.
+Run `python scripts/probes/keybox-certificate-order.py` with a JDK on PATH or JAVA_HOME to exercise the
+production chain reader with synthetic certificate labels. Settings 1.4.1 adds validation for Google legacy and
+RKP attestation roots. Install the updated Settings package alongside Keybox to use its updated XML importer.
+The runtime provider continues to require EC and RSA key material and their ordered certificate chains.
+PIF 1.4.1 refreshes its exact dependency to Keybox 1.4.1 so the two updated packages can resolve together.
+
 ## Check against a firmware (no build)
 
 `./gradlew checkMods -Pdecoded=<dir> [-Ptree=<work dir>]` applies every mod's edits, in order and in memory, without
@@ -55,5 +81,5 @@ in a platform package (`android.*`, `java.*`, `com.android.*`): `HookCompiler` r
 - Every mod is made with `ltiMod(id)` (`Main.kt`), which declares `compatibleWith(DEVICE)`: a workspace for
   another device refuses it before its build changes anything.
 - `hooks/<mod>/<component>/…` — the Java source of the classes a mod adds; `files/<mod>/<component>/…` — their
-  generated smali (`addHooks`) and the resource files a mod adds (`addFile`).
+  generated smali (`addSmali`) and the resource files a mod adds (`addFile`).
 - `assets/<mod>/…` — files copied into the ROM (apps, scripts, binaries).
