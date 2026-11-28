@@ -51,11 +51,17 @@ jobs:
 
       - name: Build and publish the SDK locally
         working-directory: sdk-source/LtiRomGui
+        # Only the JVM hooks coordinate is consumed here. The SDK revision's KMP root
+        # publication shares that coordinate and would overwrite the compiled hooks JAR.
         run: >-
           bash gradlew publishSdkToMavenLocal --no-daemon --no-configuration-cache
+          -x :sdk:patch-mod-hooks:publishKotlinMultiplatformPublicationToMavenLocal
           --max-workers=2
           '-Dorg.gradle.jvmargs=-Xmx3g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8'
           '-Pkotlin.daemon.jvmargs=-Xmx1g'
+
+      - name: Verify SDK JVM publications
+        run: python3 mods/scripts/ci/verify-sdk.py
 
       - name: Run mod regression probes
         working-directory: mods

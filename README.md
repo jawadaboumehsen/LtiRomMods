@@ -16,11 +16,14 @@ You can also start it with **Run workflow**. Open a successful run's **Artifacts
 - Each `io.ltirom-<id>-<version>.lti-mod.zip` download is ready to import into LtiRom Studio.
 - `all-mods-and-patches` contains every installable ZIP plus `SHA256SUMS`. Extract this bundle first.
 
-The workflow builds the SDK from pinned public LtiStudio and LtiServer revisions, runs the PropHide and keybox
+The workflow builds the SDK from pinned public LtiStudio and LtiServer revisions, verifies its JVM artifacts,
+runs the PropHide and keybox
 regression probes, packages all mods, and verifies their identities, payload hashes and exact dependencies before
 uploading. It uses the committed APK and smali payloads; no firmware, phone, private signing key or repository
 secret is needed. ZIPs are build artifacts, not Git-tracked binaries or automatic GitHub Releases.
 When changing SDK APIs, update the pinned source revisions in `.github/workflows/package-mods.yml` together.
+The hooks SDK's metadata publication is excluded because this build consumes its JVM artifact, and the pinned
+SDK revision assigns both publications the same Maven coordinates.
 
 PropHide 1.4.1 includes UN1CA's helper from commit `0f11f5f1` (current on its `sixteen` branch at
 `0c2ea1d6`). It keeps the Astra VBMeta and SELinux integration. It overrides
