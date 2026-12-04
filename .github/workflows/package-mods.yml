@@ -67,6 +67,7 @@ jobs:
         working-directory: mods
         run: |
           python3 -m unittest discover -s scripts/ci -p 'test_*.py' -v
+          python3 scripts/ci/verify-hooks.py
           sh scripts/probes/prophide.sh
           python3 scripts/probes/keybox-certificate-order.py
 

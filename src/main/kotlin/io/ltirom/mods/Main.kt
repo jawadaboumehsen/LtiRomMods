@@ -13,6 +13,7 @@ import kotlin.system.exitProcess
 
 const val PUBLISHER: String = "io.ltirom"
 const val DEVICE: String = "PQ84P01"
+const val VERIFIED_FIRMWARE: String = "REDMAGICOS10.5.15_NP05J_GB"
 
 /** One mod: its plan, and where each packaged `assets/…` file comes from (under the project). */
 class Mod(
@@ -23,9 +24,9 @@ class Mod(
     val dependsOn: List<String> = emptyList(),
 )
 
-/** One of LtiRom's mods: made for [DEVICE], whatever its firmware (its changes find their own places). */
+/** Restrict the package to the firmware that supplied the verified stock edit anchors. */
 fun ltiMod(id: String, version: String = VERSION, block: RomModScope.() -> Unit): PluginPlanTemplate = romMod(PUBLISHER, id, version) {
-    compatibleWith(DEVICE)
+    compatibleWith(DEVICE, VERIFIED_FIRMWARE)
     block()
 }
 
@@ -62,7 +63,10 @@ fun mods(project: File): List<Mod> {
  */
 fun main(args: Array<String>) {
     if (args.firstOrNull() == "check") return check(File(args[1]), File(args[2]), args.getOrNull(3)?.let(::File))
-    if (args.firstOrNull() == "hooks") return hooks(File(args[1]), File(args[2]), args.getOrNull(3)?.let(::File))
+    if (args.firstOrNull() == "hooks") return hooks(
+        File(args[1]), File(args[2]), args.getOrNull(3)?.takeIf { it.isNotEmpty() }?.let(::File),
+        args.getOrNull(4)?.let(::File),
+    )
     val project = File(args[0])
     val out = File(args[1]).apply { mkdirs() }
     val allMods = mods(project)
@@ -111,16 +115,16 @@ private fun check(project: File, decoded: File, tree: File?) {
     val skipped = checks.count { it.notChecked }
     val applied = checks.size - failed - skipped
     println(if (failed == 0) "All $applied edits apply ($skipped not checked)" else "$failed of ${checks.size} do not apply")
-    if (failed > 0) exitProcess(1)
+    if (failed > 0 || skipped > 0 || applied == 0) exitProcess(1)
 }
 
 /** [androidJar]: the SDK's android.jar, for libraries the firmware keeps outside its framework (org.xmlpull). */
-private fun hooks(project: File, firmware: File, androidJar: File?) {
+private fun hooks(project: File, firmware: File, androidJar: File?, generated: File?) {
     val hooks = File(project, "hooks")
     // hooks/<mod>/<component>/<smali dir>: three levels down.
     val roots = hooks.listFiles().orEmpty().flatMap { it.listFiles().orEmpty().toList() }
         .flatMap { it.listFiles().orEmpty().toList() }.filter { it.isDirectory }
-        .map { HookCompiler.Root(it, File(project, "files/" + it.relativeTo(hooks).invariantSeparatorsPath)) }
+        .map { HookCompiler.Root(it, File(generated ?: File(project, "files"), it.relativeTo(hooks).invariantSeparatorsPath)) }
     val components = roots.map { it.sources.parentFile.name }.distinct()
     val firmwareFiles = components.map { File(firmware, it) }.filter { it.isFile }
     // Hooks for an app also use the framework's classes.

@@ -17,13 +17,15 @@ You can also start it with **Run workflow**. Open a successful run's **Artifacts
 - `all-mods-and-patches` contains every installable ZIP plus `SHA256SUMS`. Extract this bundle first.
 
 The workflow builds the SDK from pinned public LtiStudio and LtiServer revisions, verifies its JVM artifacts,
-runs the PropHide and keybox
-regression probes, packages all mods, and verifies their identities, payload hashes and exact dependencies before
-uploading. It uses the committed APK and smali payloads; no firmware, phone, private signing key or repository
+runs regression probes, and checks Java and packaged smali against recorded hook evidence. It verifies all 13
+package identities, firmware restrictions, settings schemas, payloads, and exact dependencies before uploading.
+It uses the committed APK and smali payloads. No firmware, phone, private signing key or repository
 secret is needed. ZIPs are build artifacts, not Git-tracked binaries or automatic GitHub Releases.
 When changing SDK APIs, update the pinned source revisions in `.github/workflows/package-mods.yml` together.
 The hooks SDK's metadata publication is excluded because this build consumes its JVM artifact, and the pinned
 SDK revision assigns both publications the same Maven coordinates.
+
+Version 1.4.2 restricts the package set to the verified stock firmware. Dependencies in this set also point to 1.4.2.
 
 PropHide 1.4.1 includes UN1CA's helper from commit `0f11f5f1` (current on its `sixteen` branch at
 `0c2ea1d6`). It keeps the Astra VBMeta and SELinux integration. It overrides
@@ -46,7 +48,8 @@ building:
 - file operations (copy, replace, delete, property and text patches: `build.prop`, sepolicy, scripts, apps) go to an
   assembled work tree, a folder per partition. Get a stock one by running the Studio through Assemble: the
   workspace's `work/` is then stock again (after a Patches run it is already patched, and the anchors will not match).
-  Without `-Ptree` those operations are listed as `skip`.
+  Without `-Ptree` those operations are listed as `skip`. Missing decodes also count as skips. The command exits
+  unsuccessfully if any edits fail, any are skipped, or no edits were verified.
 
 It uses the same engines as a build and lists each edit as `ok` or why it does not apply. PQ84P01's stock decode is
 in WSL; the work tree is the workspace's `work/` folder:
@@ -67,6 +70,11 @@ OEM classes are all there) and writes smali under `files/<mod>/<component>/<smal
 Rules for hook Java: no Kotlin, no `record` (d8 would add its own `RecordTag` class to the component), and no class
 in a platform package (`android.*`, `java.*`, `com.android.*`): `HookCompiler` refuses those.
 
+To refresh hook evidence after reviewing regenerated payloads, run `compileHooks` again with
+`-PhookOutput=build/review-generated-hooks` and then run
+`python3 scripts/ci/verify-hooks.py --record-from build/review-generated-hooks`.
+Recording requires the fresh smali to match the packaged smali. GitHub checks the recorded hashes.
+
 ## Layout
 
 - `src/main/kotlin/io/ltirom/mods/` — the mods: `Patches.kt` (adb, property-overrides, selinux, logpersist, miscs,
@@ -81,8 +89,8 @@ in a platform package (`android.*`, `java.*`, `com.android.*`): `HookCompiler` r
     `replace(element("intent", "android:action" to …), …)`. The file is edited as a document; an appended resource
     whose name or public id already exists is refused.
   - Classes a mod adds itself: `change(member) { … }`, exact text unique in the file.
-- Every mod is made with `ltiMod(id)` (`Main.kt`), which declares `compatibleWith(DEVICE)`: a workspace for
-  another device refuses it before its build changes anything.
+- Every mod declares the verified stock firmware `REDMAGICOS10.5.15_NP05J_GB` for `PQ84P01`.
+  Expand that compatibility only after checking the edit anchors and stock inputs for an additional firmware.
 - `hooks/<mod>/<component>/…` — the Java source of the classes a mod adds; `files/<mod>/<component>/…` — their
   generated smali (`addSmali`) and the resource files a mod adds (`addFile`).
 - `assets/<mod>/…` — files copied into the ROM (apps, scripts, binaries).

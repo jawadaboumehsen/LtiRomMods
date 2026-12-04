@@ -47,9 +47,11 @@ tasks.register<JavaExec>("compileHooks") {
     val firmware = providers.gradleProperty("firmware")
     // The SDK's android.jar (org.xmlpull and other libraries a firmware keeps outside framework.jar).
     val androidJar = providers.gradleProperty("androidJar")
+    val hookOutput = providers.gradleProperty("hookOutput")
     argumentProviders.add(
         CommandLineArgumentProvider {
-            listOfNotNull("hooks", projectDir.absolutePath, firmware.get(), androidJar.orNull)
+            listOf("hooks", projectDir.absolutePath, firmware.get(), androidJar.orNull.orEmpty()) +
+                listOfNotNull(hookOutput.orNull)
         },
     )
 }

@@ -40,7 +40,7 @@ fun keyboxMod(files: File): Mod = Mod(
     displayName = "Keybox Imitation (software-backed)",
     description = "Changes Android Keystore behavior for controlled testing with a software-backed provider. " +
         "It does not provide genuine hardware-backed attestation.",
-    template = ltiMod("keybox", version = "1.4.1") {
+    template = ltiMod("keybox") {
         operations { apkJarPatch("keybox-framework.jar", Partition.SYSTEM, FRAMEWORK) { keyboxFramework(files) } }
     },
 )
@@ -62,7 +62,7 @@ fun pifMod(files: File): Mod = Mod(
     displayName = "Play Integrity fixes",
     description = "Adds optional per-process property spoofing and task-permission compatibility hooks.",
     dependsOn = listOf("keybox"),
-    template = ltiMod("pif", version = "1.4.1") {
+    template = ltiMod("pif") {
         operations {
             apkJarPatch("pif-framework", Partition.SYSTEM, FRAMEWORK) { pifFramework(files) }
             apkJarPatch("pif-services", Partition.SYSTEM, SERVICES) { pifServices(files) }
@@ -108,7 +108,7 @@ fun prophideMod(): Mod {
             "assets/rezetprop" to "assets/prophide/rezetprop",
             "assets/prophide.rc" to "assets/prophide/prophide.rc",
         ),
-        template = ltiMod("prophide", version = "1.4.1") {
+        template = ltiMod("prophide") {
             operations {
                 joins.forEachIndexed { i, (set, type) ->
                     textPatch("join-$i", Partition.SYSTEM, SEPOLICY, set, literal(set.replace(" (", " ($type ")), "")
@@ -134,7 +134,7 @@ fun settingsMod(files: File): Mod = Mod(
         "assets/LtiSettings.apk" to "assets/settings/LtiSettings.apk",
         "assets/privapp-permissions-io.lti.settings.xml" to "assets/settings/privapp-permissions-io.lti.settings.xml",
     ),
-    template = ltiMod("settings", version = "1.4.1") {
+    template = ltiMod("settings") {
         operations {
             copy("app", "assets/LtiSettings.apk", Partition.SYSTEM, "system/priv-app/LtiSettings/LtiSettings.apk")
             val permissions = "privapp-permissions-io.lti.settings.xml"
