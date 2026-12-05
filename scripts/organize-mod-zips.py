@@ -1,4 +1,4 @@
-"""Group existing mod ZIPs by the compatibility declared in their plans."""
+"""Group existing mod ZIPs by UN1CA-style target scope (brand / android-<ver> / generic|platform|device) or legacy compatibility."""
 
 import argparse
 import filecmp
@@ -10,30 +10,67 @@ from uuid import uuid4
 import zipfile
 
 
-# Use explicit device/build pairs so an unknown firmware never inherits an
-# Android version from its device name.
+# Legacy device/build pairs used only when a package lacks structured UN1CA targetSpecs.
 TARGET_FOLDERS = {
     ("PQ84P01", "REDMAGICOS10.5.15_NP05J_GB"): ("redmagic", "android-15", "astra"),
+    ("p3s", "G998BXXSJHZC2"): ("samsung", "android-15", "p3s"),
+    ("r9s", "G990EXXSOHZH4"): ("samsung", "android-16", "generic"),
 }
+
+DEVICE_FOLDER_ALIASES = {
+    "PQ84P01": "astra",
+}
+
+
+def _spec_folder(source_name: str, spec: dict) -> tuple[str, str, str]:
+    brand = (spec.get("brand") or "").strip().lower()
+    android_version = (spec.get("androidVersion") or "").strip()
+    scope = (spec.get("scope") or "GENERAL").strip().upper()
+    if not brand or not android_version:
+        raise ValueError(f"{source_name}: incomplete targetSpec {spec}")
+    android_segment = f"android-{android_version}"
+    if scope in ("GENERAL", "GENERIC"):
+        leaf = "generic"
+    elif scope == "PLATFORM":
+        platform = (spec.get("platform") or "").strip()
+        if not platform:
+            raise ValueError(f"{source_name}: PLATFORM scope missing platform in {spec}")
+        leaf = platform
+    elif scope == "DEVICE":
+        device = (spec.get("device") or "").strip()
+        if not device:
+            raise ValueError(f"{source_name}: DEVICE scope missing device in {spec}")
+        leaf = DEVICE_FOLDER_ALIASES.get(device, device)
+    else:
+        raise ValueError(f"{source_name}: unsupported target scope {scope}")
+    return (brand, android_segment, leaf)
 
 
 def destinations(source: Path, root: Path) -> list[Path]:
     with zipfile.ZipFile(source) as archive:
-        plan = json.loads(archive.read("plan.json"))
-
-    rules = plan.get("compatibility", [])
-    if not rules:
-        raise ValueError(f"{source.name}: no declared device/build scope")
+        manifest = json.loads(archive.read("manifest.json"))
+        plan = json.loads(archive.read(manifest.get("planPath", "plan.json")))
 
     folders = set()
-    for rule in rules:
-        device = rule["device"]
-        firmwares = rule.get("firmwares") or [None]
-        for firmware in firmwares:
-            components = TARGET_FOLDERS.get((device, firmware))
-            if components is None:
-                raise ValueError(f"{source.name}: no folder mapping for {device} / {firmware or 'all firmware'}")
-            folders.add(root.joinpath(*components))
+    specs = manifest.get("targetSpecs") or plan.get("targets") or []
+    if specs:
+        for spec in specs:
+            folders.add(root.joinpath(*_spec_folder(source.name, spec)))
+    else:
+        rules = plan.get("compatibility", [])
+        if not rules:
+            raise ValueError(f"{source.name}: no declared device/build scope")
+        for rule in rules:
+            device = rule["device"]
+            firmwares = rule.get("firmwares") or [None]
+            for firmware in firmwares:
+                components = TARGET_FOLDERS.get((device, firmware))
+                if components is None:
+                    raise ValueError(
+                        f"{source.name}: no folder mapping for {device} / {firmware or 'all firmware'}"
+                    )
+                folders.add(root.joinpath(*components))
+
     return [folder / source.name for folder in sorted(folders)]
 
 

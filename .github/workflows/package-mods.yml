@@ -31,7 +31,7 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: jawadaboumehsen/LtiStudio
-          ref: 97da5f9477dd6bc807f8cd0343b38004b847f42f
+          ref: 3d2f98aaafcacc2e4ea34dc3215f27ffec4e2b8f
           path: sdk-source/LtiRomGui
           persist-credentials: false
 
@@ -90,16 +90,22 @@ jobs:
 
       - name: Generate and group ZIPs by compatibility
         working-directory: mods
-        run: bash gradlew packageMods --no-daemon --max-workers=2
+        run: bash gradlew packageMods packageP3sMods packageSamsungAndroid16Mods --no-daemon --max-workers=2
 
       - name: Verify archives and prepare artifact names
         id: verify
         working-directory: mods
-        run: python3 scripts/ci/verify-packages.py build/mods --github-output "$GITHUB_OUTPUT"
+        run: |
+          python3 scripts/ci/verify-packages.py build/mods --suite astra --github-output "$GITHUB_OUTPUT"
+          python3 scripts/ci/verify-packages.py build/p3s-mods --suite p3s
+          python3 scripts/ci/verify-packages.py build/samsung-android-16-mods --suite samsung-android-16
 
       - name: Verify grouped ZIP checksums
-        working-directory: mods/build/mods
-        run: sha256sum --check SHA256SUMS.grouped
+        working-directory: mods
+        run: |
+          (cd build/mods && sha256sum --check SHA256SUMS.grouped)
+          (cd build/p3s-mods && sha256sum --check SHA256SUMS.grouped)
+          (cd build/samsung-android-16-mods && sha256sum --check SHA256SUMS.grouped)
 
       - name: Upload all packages and checksums
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -108,6 +114,10 @@ jobs:
           path: |
             mods/build/mods/*/android-*/*/*.lti-mod.zip
             mods/build/mods/SHA256SUMS.grouped
+            mods/build/p3s-mods/*/android-*/*/*.lti-mod.zip
+            mods/build/p3s-mods/SHA256SUMS.grouped
+            mods/build/samsung-android-16-mods/*/android-*/*/*.lti-mod.zip
+            mods/build/samsung-android-16-mods/SHA256SUMS.grouped
           if-no-files-found: error
           compression-level: 0
 

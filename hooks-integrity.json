@@ -1,5 +1,7 @@
 {
   "payloads": {
+    "csc/framework.jar/smali_classes6/io/lti/CscFeatureHooks.smali": "bb53a4a2902ba20122c6d8e5efc404c7623d8c42dff1bed3e75bdaf9e6b88707",
+    "gamesprops/framework.jar/smali_classes6/io/lti/GamesPropsUtils.smali": "2fd5b219deed11667c91024825ebd3bb9c18f1ab5de3f88802a15687a6251940",
     "hma/framework.jar/smali_classes6/io/lti/HideAppListUtils.smali": "d1450685f0f471f1dca8c153a06df15b9ba9ff2b42b18a0374c1974fe0b4d797",
     "keybox/framework.jar/smali_classes6/io/lti/IKeyboxProvider.smali": "66fc079282f34da9ff87949a1edf0b9e9ec0d28b166f10bace32b649eb36fdba",
     "keybox/framework.jar/smali_classes6/io/lti/KeyProviderManager$DefaultKeyboxProvider.smali": "3836ed130426c97262a3546ba8dda0e1076b056a0e970a45cebaafe484bc9690",
@@ -16,16 +18,21 @@
     "keybox/framework.jar/smali_classes6/io/lti/KeyboxOperationUtils.smali": "4d434ccf2123fea0cf4f8c1b1d1c540ef1ca17bf1103dda6650b9362efd045f8",
     "keybox/framework.jar/smali_classes6/io/lti/KeyboxUtils$1.smali": "3d1f1617145aeaf4c6d1157e01389795f813c061ab4274d0a72ede282dcbdd9b",
     "keybox/framework.jar/smali_classes6/io/lti/KeyboxUtils.smali": "f64b1c57e81a02c2cb7566e7ad1b0e3d9e03ecd7d62b5e44b079340322bfbe91",
+    "knoxpatch/framework.jar/smali_classes6/io/lti/KnoxPatchHooks.smali": "1457531f7c0b882175a2b57229bc6d5a7265fe9783c4995d7e9f54c05991a248",
     "pif/framework.jar/smali_classes6/io/lti/PlayIntegrityHooks$1.smali": "46ede239c72289e7feefaafe43ac382a7802c4b0924834c0033469937e18c1ad",
     "pif/framework.jar/smali_classes6/io/lti/PlayIntegrityHooks$2.smali": "46516a5cf6aeaee6db3bcaffe43ab7bb55c610cd86ce29f4f5a59a99bab21ee9",
     "pif/framework.jar/smali_classes6/io/lti/PlayIntegrityHooks.smali": "f89042421c632430c0c8d0e69743771fd3ed574ac9750670dcfec7a968af16f7",
+    "settings/framework.jar/smali_classes6/io/lti/FloatingFeatureHooks.smali": "88fab31e89529eb11a57912572ca6e7dc786e03109e414d4975bcd1550fa945b",
     "settings/framework.jar/smali_classes6/io/lti/GPhotosUtils.smali": "3ae855581db3e68578031b896f7627bd3ba1553348dc3ee9fb71c3f94e9d0834",
     "settings/framework.jar/smali_classes6/io/lti/HideDevStatusUtils.smali": "13c13803284a3ef7cae4f4154a27872efb07d62cec4acfd2dfb818680c6c23b1",
     "settings/framework.jar/smali_classes6/io/lti/LtiSettingsUtils.smali": "0cd69bebb807207200043489998b6ac60f01cd5ea1665296febab02caed6728a",
+    "settings/framework.jar/smali_classes6/io/lti/SamsungPropsHooks.smali": "5cc616930ba6430f4fabed064f7fa60c5de74d4a5385a5f7c257fa5e6e7089c2",
     "signature/services.jar/smali_classes2/io/lti/CustomSignatureHelper.smali": "edf5f6903ca82c67ff902b587af6dbcb7b837cdf7d31218054c7474ef9d21c6a",
     "updater/Settings_MFV_abroad_tablet.apk/smali/io/lti/updater/settings/UpdaterPreferenceController.smali": "4874fd38b4d10c765cb426096c02bad03d6248fc23f9e1a23d288ca2a2d454e7"
   },
   "sources": {
+    "csc/framework.jar/smali_classes6/io/lti/CscFeatureHooks.java": "f5bad8640fe78278cfed4d8e730462c64da4cec8c46b1d99b93ebadbf5000f9f",
+    "gamesprops/framework.jar/smali_classes6/io/lti/GamesPropsUtils.java": "b92c33f9b95fff40befd79239112d5b38c0dfa8d69683a68caa538cb40c191bf",
     "hma/framework.jar/smali_classes6/io/lti/HideAppListUtils.java": "9e6da0054ec89b987ec778d7d168cef9e42d0bd01f77a827708ebf54748923c6",
     "keybox/framework.jar/smali_classes6/io/lti/IKeyboxProvider.java": "18b392d2a2a267a3fd4d7c4b4c9d3e77b785e8cd849864f1bb03dfa5757fc492",
     "keybox/framework.jar/smali_classes6/io/lti/KeyProviderManager.java": "149bc42ccca4eacb3e539d537c1af8198295e94884a68e9f98b16468b6737068",
@@ -34,10 +41,13 @@
     "keybox/framework.jar/smali_classes6/io/lti/KeyboxImitationHooks.java": "62d8a0fbe72841d64d010d0b6cfd70a5806e1754ac058da3cec6898ad50dcdc0",
     "keybox/framework.jar/smali_classes6/io/lti/KeyboxOperationUtils.java": "647f5e7820b56ed0320b7e005332ed339fe9a0fe797c607184e49c7ebb696f64",
     "keybox/framework.jar/smali_classes6/io/lti/KeyboxUtils.java": "e1838ab0861272539fbdc513bc6d472a91299f32470fc63f18ea1915e77db26a",
+    "knoxpatch/framework.jar/smali_classes6/io/lti/KnoxPatchHooks.java": "a8abe2a9b15833c3681719ebb51584984a5328f3de5e03a512a770e6eb504d74",
     "pif/framework.jar/smali_classes6/io/lti/PlayIntegrityHooks.java": "0d4b20b1e08cd8b0137256b293a033ca7c84e871dfe84c1e1e6b0ead77fdd764",
+    "settings/framework.jar/smali_classes6/io/lti/FloatingFeatureHooks.java": "bb0e9a86f58f2970c316a8a3164bad9fa67ee7558fd263ed6d502892906a9ec3",
     "settings/framework.jar/smali_classes6/io/lti/GPhotosUtils.java": "84b5fa008f6dc1adfb30f438017b3525f76a448b12a89d408e585247b416dd37",
     "settings/framework.jar/smali_classes6/io/lti/HideDevStatusUtils.java": "15486f6b89884d8597a811861aca00ea48862c19e8b29a2c417fbb93a6e87ffb",
     "settings/framework.jar/smali_classes6/io/lti/LtiSettingsUtils.java": "134caa4196fb7992f5c7eb538d467f9fc43de48ba94409b9c45a896864b1ec00",
+    "settings/framework.jar/smali_classes6/io/lti/SamsungPropsHooks.java": "4a48c2b02add907ef057d138d3fa26911fe8881eee0350cc155d978340f19470",
     "signature/services.jar/smali_classes2/io/lti/CustomSignatureHelper.java": "6984c88e013667eada30a0cd2a5819401368e29bbdc4bd8002fa0642bf1ec736",
     "updater/Settings_MFV_abroad_tablet.apk/smali/io/lti/updater/settings/UpdaterPreferenceController.java": "3b65547257ab3800d4d1f9324dc53c2a2c7bf43623eef6257d31c437ecafbbf6"
   }

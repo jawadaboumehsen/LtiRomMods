@@ -24,9 +24,9 @@ class Mod(
     val dependsOn: List<String> = emptyList(),
 )
 
-/** Restrict the package to the firmware that supplied the verified stock edit anchors. */
+/** Restrict the package to the RedMagic Android 15 Astra firmware that supplied the verified stock edit anchors. */
 fun ltiMod(id: String, version: String = VERSION, block: RomModScope.() -> Unit): PluginPlanTemplate = romMod(PUBLISHER, id, version) {
-    compatibleWith(DEVICE, VERIFIED_FIRMWARE)
+    targetDevice("redmagic", "15", DEVICE, VERIFIED_FIRMWARE)
     block()
 }
 
@@ -62,14 +62,24 @@ fun mods(project: File): List<Mod> {
  * `<firmware dir>/<component>` files.
  */
 fun main(args: Array<String>) {
-    if (args.firstOrNull() == "check") return check(File(args[1]), File(args[2]), args.getOrNull(3)?.let(::File))
+    if (args.firstOrNull() == "p3s") {
+        return writePackages(File(args[1]), File(args[2]), p3sMods())
+    }
+    if (args.firstOrNull() in setOf("check", "check-p3s")) {
+        val project = File(args[1])
+        val selected = if (args[0] == "check-p3s") p3sMods() else mods(project)
+        return check(project, selected, File(args[2]), args.getOrNull(3)?.let(::File))
+    }
     if (args.firstOrNull() == "hooks") return hooks(
         File(args[1]), File(args[2]), args.getOrNull(3)?.takeIf { it.isNotEmpty() }?.let(::File),
         args.getOrNull(4)?.let(::File),
     )
     val project = File(args[0])
-    val out = File(args[1]).apply { mkdirs() }
-    val allMods = mods(project)
+    writePackages(project, File(args[1]), mods(project))
+}
+
+fun writePackages(project: File, out: File, allMods: List<Mod>) {
+    out.mkdirs()
     allMods.forEach { mod ->
         val t = mod.template
         val zip = File(out, "${t.publisher}-${t.id}-${t.version}.lti-mod.zip")
@@ -97,8 +107,7 @@ fun main(args: Array<String>) {
     }
 }
 
-private fun check(project: File, decoded: File, tree: File?) {
-    val all = mods(project)
+fun check(project: File, all: List<Mod>, decoded: File, tree: File?) {
     val checks = ModCheck.check(
         all.map { it.template },
         tree = tree,
