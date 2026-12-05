@@ -6,7 +6,21 @@ is packaged as a `.lti-mod.zip` and installed on LtiRom Studio's Plugins page, l
 ## Build
 
 1. In `../LtiRomGui`: `./gradlew publishSdkToMavenLocal` (the SDK, `org.ide.lti:patch-mod-sdk:1.0.0-SNAPSHOT`).
-2. Here: `./gradlew packageMods` writes `build/mods/io.ltirom-<id>-<version>.lti-mod.zip`, one per mod.
+2. Here: `./gradlew packageMods` generates one ZIP per mod and organizes it by compatibility.
+   The task uses Python 3.9 or later on PATH (`python` on Windows, `python3` elsewhere).
+   Use `-PmodZipPython=/path/to/python` to select a different interpreter.
+
+## Organize generated ZIPs by compatibility
+
+The build reads each ZIP's `plan.json` and puts a verified copy in
+`build/mods/<vendor>/android-<version>/<device-or-generic>/`. It writes `SHA256SUMS.grouped` with paths
+relative to `build/mods/` and keeps the flat ZIPs available for the existing package verifier. To organize ZIPs
+that were already generated, run `python scripts/organize-mod-zips.py` from this repository.
+
+The current packages go in `redmagic/android-15/astra/` and declare support for `REDMAGICOS10.5.15_NP05J_GB`.
+Future destinations can include `samsung/android-15/p3s/` for a specific device, `samsung/android-15/generic/`
+for Samsung-wide support, or `global/android-15/generic/` for vendor-independent support. Add a verified folder
+mapping when introducing a new compatibility declaration. The organizer reports unmapped or missing declarations.
 
 ## Automatic GitHub builds
 
@@ -14,7 +28,9 @@ Every push and pull request runs **Build mod and patch ZIPs** in [Actions](https
 You can also start it with **Run workflow**. Open a successful run's **Artifacts** section:
 
 - Each `io.ltirom-<id>-<version>.lti-mod.zip` download is ready to import into LtiRom Studio.
-- `all-mods-and-patches` contains every installable ZIP plus `SHA256SUMS`. Extract this bundle first.
+- `all-mods-and-patches` contains every installable ZIP in the same compatibility folders, plus
+  `SHA256SUMS.grouped` at the root. After extracting, run `sha256sum --check SHA256SUMS.grouped`
+  from that root to verify the downloads.
 
 The workflow builds the SDK from pinned public LtiStudio and LtiServer revisions, verifies its JVM artifacts,
 runs regression probes, and checks Java and packaged smali against recorded hook evidence. It verifies all 13

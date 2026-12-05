@@ -1,5 +1,5 @@
 // LtiRom's own patches and mods, written with the patch-mod SDK. `./gradlew packageMods` writes one
-// .lti-mod.zip per mod to build/mods/; install them on LtiRom Studio's Plugins page.
+// .lti-mod.zip per mod to build/mods/ and its compatibility subfolders.
 plugins {
     kotlin("jvm") version "2.4.10"
 }
@@ -13,12 +13,20 @@ dependencies {
     implementation("org.ide.lti:patch-mod-hooks:1.0.0-SNAPSHOT")
 }
 
-tasks.register<JavaExec>("packageMods") {
-    group = "mods"
-    description = "Packages every mod into build/mods/*.lti-mod.zip"
+val modZipDirectory = layout.buildDirectory.dir("mods")
+val writeModZips = tasks.register<JavaExec>("writeModZips") {
     classpath = sourceSets.main.get().runtimeClasspath
     mainClass.set("io.ltirom.mods.MainKt")
-    args(projectDir.absolutePath, layout.buildDirectory.dir("mods").get().asFile.absolutePath)
+    args(projectDir.absolutePath, modZipDirectory.get().asFile.absolutePath)
+}
+
+tasks.register<Exec>("packageMods") {
+    group = "mods"
+    description = "Packages mods and groups the ZIPs by vendor, Android version, and device"
+    dependsOn(writeModZips)
+    val defaultPython = if (System.getProperty("os.name").startsWith("Windows")) "python" else "python3"
+    executable = providers.gradleProperty("modZipPython").getOrElse(defaultPython)
+    args("scripts/organize-mod-zips.py", modZipDirectory.get().asFile.absolutePath)
 }
 
 // `./gradlew checkMods -Pdecoded=<dir> [-Ptree=<work dir>]`: applies every mod's edits, in order, in memory, without

@@ -71,7 +71,7 @@ jobs:
           sh scripts/probes/prophide.sh
           python3 scripts/probes/keybox-certificate-order.py
 
-      - name: Generate one ZIP per mod and patch
+      - name: Generate and group ZIPs by compatibility
         working-directory: mods
         run: bash gradlew packageMods --no-daemon --max-workers=2
 
@@ -80,13 +80,17 @@ jobs:
         working-directory: mods
         run: python3 scripts/ci/verify-packages.py build/mods --github-output "$GITHUB_OUTPUT"
 
+      - name: Verify grouped ZIP checksums
+        working-directory: mods/build/mods
+        run: sha256sum --check SHA256SUMS.grouped
+
       - name: Upload all packages and checksums
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: all-mods-and-patches
           path: |
-            mods/build/mods/*.lti-mod.zip
-            mods/build/mods/SHA256SUMS
+            mods/build/mods/*/android-*/*/*.lti-mod.zip
+            mods/build/mods/SHA256SUMS.grouped
           if-no-files-found: error
           compression-level: 0
 
@@ -106,10 +110,19 @@ jobs:
           name: all-mods-and-patches
           path: packages
 
+      - name: Locate this ZIP in the compatibility folders
+        id: locate
+        env:
+          PACKAGE: ${{ matrix.package }}
+        run: |
+          zip=$(find packages -mindepth 4 -maxdepth 4 -type f -name "$PACKAGE.lti-mod.zip" -print -quit)
+          test -n "$zip"
+          printf 'path=%s\n' "$zip" >> "$GITHUB_OUTPUT"
+
       - name: Upload this installable ZIP
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ matrix.package }}
-          path: packages/${{ matrix.package }}.lti-mod.zip
+          path: ${{ steps.locate.outputs.path }}
           if-no-files-found: error
           archive: false
