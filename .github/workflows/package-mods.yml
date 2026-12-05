@@ -49,6 +49,23 @@ jobs:
           distribution: temurin
           java-version: '21'
 
+      - name: Configure plugin repositories for the pinned SDK build logic
+        working-directory: sdk-source/LtiRomGui
+        # This included build has dependency repositories but no pluginManagement block.
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          settings = Path("build-logic/settings.gradle.kts")
+          original = settings.read_text(encoding="utf-8")
+          if "pluginManagement" in original:
+              raise SystemExit("SDK build logic already configures plugin repositories. Review this workaround.")
+          settings.write_text(
+              "pluginManagement { repositories { mavenCentral(); gradlePluginPortal() } }\n\n" + original,
+              encoding="utf-8",
+          )
+          PY
+
       - name: Build and publish the SDK locally
         working-directory: sdk-source/LtiRomGui
         # Only the JVM hooks coordinate is consumed here. The SDK revision's KMP root
