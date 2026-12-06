@@ -2,8 +2,10 @@ name: Build mod and patch ZIPs
 
 on:
   push:
-    tags-ignore:
-      - mods-latest
+    branches:
+      - '**'
+    tags:
+      - 'v*'
   pull_request:
   workflow_dispatch:
 
@@ -198,7 +200,7 @@ jobs:
         env:
           PACKAGE: ${{ matrix.package }}
         run: |
-          zip=$(find packages -mindepth 4 -maxdepth 4 -type f -name "$PACKAGE.lti-mod.zip" -print -quit)
+          zip=$(find packages -type f -name "$PACKAGE.lti-mod.zip" -print -quit)
           test -n "$zip"
           printf 'path=%s\n' "$zip" >> "$GITHUB_OUTPUT"
 
