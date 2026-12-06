@@ -2,6 +2,8 @@ name: Build mod and patch ZIPs
 
 on:
   push:
+    tags-ignore:
+      - mods-latest
   pull_request:
   workflow_dispatch:
 
@@ -18,6 +20,7 @@ jobs:
     timeout-minutes: 40
     outputs:
       packages: ${{ steps.verify.outputs.packages }}
+      release_tag: ${{ steps.verify.outputs.release_tag }}
     steps:
       - name: Check out mods
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
@@ -95,10 +98,24 @@ jobs:
       - name: Verify archives and prepare artifact names
         id: verify
         working-directory: mods
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+          GITHUB_REPO: ${{ github.repository }}
         run: |
+          RELEASE_TAG="mods-latest"
+          if [ "$EVENT_NAME" = "push" ] && [ "$REF_TYPE" = "tag" ]; then
+            RELEASE_TAG="$REF_NAME"
+          fi
+          printf 'release_tag=%s\n' "$RELEASE_TAG" >> "$GITHUB_OUTPUT"
           python3 scripts/ci/verify-packages.py build/mods --suite astra --github-output "$GITHUB_OUTPUT"
           python3 scripts/ci/verify-packages.py build/p3s-mods --suite p3s
           python3 scripts/ci/verify-packages.py build/samsung-android-16-mods --suite samsung-android-16
+          python3 scripts/ci/generate-marketplace-index.py \
+            build/mods build/p3s-mods build/samsung-android-16-mods \
+            --base-url "https://github.com/$GITHUB_REPO/releases/download/$RELEASE_TAG" \
+            --output build/marketplace-index.json
 
       - name: Verify grouped ZIP checksums
         working-directory: mods
@@ -118,8 +135,47 @@ jobs:
             mods/build/p3s-mods/SHA256SUMS.grouped
             mods/build/samsung-android-16-mods/*/android-*/*/*.lti-mod.zip
             mods/build/samsung-android-16-mods/SHA256SUMS.grouped
+            mods/build/marketplace-index.json
           if-no-files-found: error
           compression-level: 0
+
+  publish-release:
+    needs: build
+    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - name: Download verified packages and marketplace index
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: all-mods-and-patches
+          path: packages
+
+      - name: Publish GitHub release assets for LtiStudio
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ needs.build.outputs.release_tag }}
+          COMMIT_SHA: ${{ github.sha }}
+        run: |
+          rm -rf release-upload
+          mkdir -p release-upload
+          find packages -type f -name '*.lti-mod.zip' -print0 | while IFS= read -r -d '' zip; do
+            cp -f "$zip" "release-upload/$(basename "$zip")"
+          done
+          cp -f packages/marketplace-index.json release-upload/marketplace-index.json
+          cp -f packages/mods/SHA256SUMS.grouped release-upload/SHA256SUMS.astra.txt
+          cp -f packages/p3s-mods/SHA256SUMS.grouped release-upload/SHA256SUMS.p3s.txt
+          cp -f packages/samsung-android-16-mods/SHA256SUMS.grouped release-upload/SHA256SUMS.samsung-android-16.txt
+          if [ "$RELEASE_TAG" = "mods-latest" ] && gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release delete "$RELEASE_TAG" --yes --cleanup-tag || true
+          fi
+          gh release create "$RELEASE_TAG" release-upload/* \
+            --target "$COMMIT_SHA" \
+            --latest \
+            --title "LtiRom Mods & Patches ($RELEASE_TAG)" \
+            --notes "Installable .lti-mod.zip packages and marketplace-index.json for LtiStudio."
 
   individual-packages:
     needs: build

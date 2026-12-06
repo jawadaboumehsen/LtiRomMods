@@ -222,6 +222,24 @@ tasks.register<Exec>("packageMods") {
     args("scripts/organize-mod-zips.py", modZipDirectory.get().asFile.absolutePath)
 }
 
+tasks.register<Exec>("generateMarketplaceIndex") {
+    group = "mods"
+    description = "Generates build/marketplace-index.json from all packaged suites"
+    dependsOn("packageMods", "packageP3sMods", "packageSamsungAndroid16Mods")
+    executable = modZipPython
+    val baseUrl = providers.gradleProperty("indexBaseUrl").orElse("")
+    args(
+        listOf(
+            "scripts/ci/generate-marketplace-index.py",
+            "build/mods",
+            "build/p3s-mods",
+            "build/samsung-android-16-mods",
+            "--output",
+            "build/marketplace-index.json",
+        ) + baseUrl.get().takeIf { it.isNotBlank() }?.let { listOf("--base-url", it) }.orEmpty(),
+    )
+}
+
 val p3sZipDirectory = layout.buildDirectory.dir("p3s-mods")
 val writeP3sModZip = tasks.register<JavaExec>("writeP3sModZip") {
     classpath = sourceSets.main.get().runtimeClasspath

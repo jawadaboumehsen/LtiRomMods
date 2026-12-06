@@ -24,6 +24,13 @@ The Astra packages go in `redmagic/android-15/astra/` (`PQ84P01`, `REDMAGICOS10.
 The Galaxy S21 Ultra packages go in `samsung/android-15/p3s/` (stock Android 15 `p3s`) and `samsung/android-16/p3s/` (Android 16 UN1CA target patches).
 General Samsung Android 16 packages go in `samsung/android-16/generic/` (`ssi = "essi"`), and Exynos 2100 platform packages go in `samsung/android-16/exynos2100/`.
 
+## LtiStudio Marketplace Repositories
+
+LtiStudio can subscribe directly to `https://github.com/jawadaboumehsen/LtiRomMods` or any community fork/custom HTTPS repository built with the same layout:
+
+- `./gradlew generateMarketplaceIndex [-PindexBaseUrl=<https-base-url>]` builds `build/marketplace-index.json` (schema v1) with each package's `publisher`, `id`, `version`, `displayName`, structured `targetSummary`, `targets`, `dependencies`, and ZIP `fileSha256`.
+- On `main` and `v*` tag pushes, `.github/workflows/package-mods.yml` publishes all verified `.lti-mod.zip` packages alongside `marketplace-index.json` and `SHA256SUMS.*.txt` to the repository's GitHub Release (`mods-latest` on `main`), which LtiStudio resolves automatically when adding `https://github.com/<owner>/<repo>` (or any HTTPS `marketplace-index.json` URL).
+
 ## Galaxy S21 Ultra mods
 
 Run `./gradlew packageP3sMods` to build the Kotlin SDK packages under
