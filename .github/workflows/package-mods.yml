@@ -158,6 +158,7 @@ jobs:
       - name: Publish GitHub release assets for LtiStudio
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
           RELEASE_TAG: ${{ needs.build.outputs.release_tag }}
           COMMIT_SHA: ${{ github.sha }}
         run: |
